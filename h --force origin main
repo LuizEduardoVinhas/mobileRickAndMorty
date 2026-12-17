@@ -1,0 +1,63 @@
+[33mcommit 9c3a50f6a61e19c72b40f9c48fb2c0b20fdbecea[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;32mbackup-main[m[33m)[m
+Author:     Luiz Eduardo Vinhas <luizeduardovinhas@users.noreply.github.com>
+AuthorDate: Thu Dec 17 11:21:41 2026 -0300
+Commit:     Luiz Eduardo Vinhas <luizeduardovinhas@users.noreply.github.com>
+CommitDate: Thu Dec 17 11:21:41 2026 -0300
+
+    chore: remove comentarios auxiliares do projeto
+
+[33mcommit f13b4bb9360027186458ab4588ff79815aa094c3[m
+Author:     Luiz Eduardo Vinhas <luizeduardovinhas@users.noreply.github.com>
+AuthorDate: Thu Dec 17 11:12:19 2026 -0300
+Commit:     Luiz Eduardo Vinhas <luizeduardovinhas@users.noreply.github.com>
+CommitDate: Thu Dec 17 11:12:19 2026 -0300
+
+    style: aplica identidade visual responsiva nas telas
+
+[33mcommit 0ad6e5b30e1f2404b283538a3cd8eb7915b3cc0e[m
+Author:     Luiz Eduardo Vinhas <luizeduardovinhas@users.noreply.github.com>
+AuthorDate: Thu Dec 17 11:11:38 2026 -0300
+Commit:     Luiz Eduardo Vinhas <luizeduardovinhas@users.noreply.github.com>
+CommitDate: Thu Dec 17 11:11:38 2026 -0300
+
+    fix: reforca limites de paginacao e estados das telas
+
+[33mcommit d92f6b821f28209c9180a2b75a8540e3fe2d6633[m
+Author:     Luiz Eduardo Vinhas <luizeduardovinhas@users.noreply.github.com>
+AuthorDate: Thu Dec 17 11:01:56 2026 -0300
+Commit:     Luiz Eduardo Vinhas <luizeduardovinhas@users.noreply.github.com>
+CommitDate: Thu Dec 17 11:01:56 2026 -0300
+
+    docs: atualiza instrucoes completas do projeto
+
+[33mcommit 9572ad5e15cb92adab2cc4e09763f378a40a7fd1[m
+Author:     Luiz Eduardo Vinhas <luizeduardovinhas@users.noreply.github.com>
+AuthorDate: Thu Dec 17 10:54:26 2026 -0300
+Commit:     Luiz Eduardo Vinhas <luizeduardovinhas@users.noreply.github.com>
+CommitDate: Thu Dec 17 10:54:26 2026 -0300
+
+    fix: estabiliza filtros paginacao e estados das telas
+
+[33mcommit ac5c07d576d292a85b2517d173e85a258c6c0407[m
+Author:     Luiz Eduardo Vinhas <luizeduardovinhas@users.noreply.github.com>
+AuthorDate: Thu Dec 17 10:43:45 2026 -0300
+Commit:     Luiz Eduardo Vinhas <luizeduardovinhas@users.noreply.github.com>
+CommitDate: Thu Dec 17 10:43:45 2026 -0300
+
+    feat: implementa telas da API com navegacao e documentacao
+
+[33mcommit f909486635c6b578b644d63443bf351dae75e3b8[m
+Author:     Luiz Eduardo Vinhas <luizeduardovinhas@users.noreply.github.com>
+AuthorDate: Thu Dec 17 10:33:39 2026 -0300
+Commit:     Luiz Eduardo Vinhas <luizeduardovinhas@users.noreply.github.com>
+CommitDate: Thu Dec 17 10:35:08 2026 -0300
+
+    chore: cria estrutura inicial do projeto Ionic Angular
+
+[33mcommit d8383b7ec6acea331124fa93614f8dac84771582[m
+Author:     Luiz Eduardo Vinhas <luizeduardovinhas@users.noreply.github.com>
+AuthorDate: Thu Dec 17 10:17:54 2026 -0300
+Commit:     Luiz Eduardo Vinhas <luizeduardovinhas@users.noreply.github.com>
+CommitDate: Thu Dec 17 10:17:54 2026 -0300
+
+    chore: initial repository setup
