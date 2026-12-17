@@ -5,22 +5,23 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-searchbar [(ngModel)]="name" placeholder="Buscar por nome" (ionChange)="applyFilters()"></ion-searchbar>
+  <ion-searchbar [value]="name" placeholder="Buscar por nome" [debounce]="350" (ionInput)="onNameInput($event)" (ionClear)="onNameInput($event)"></ion-searchbar>
   <ion-item>
-    <ion-input label="Código (ex.: S01E01)" [(ngModel)]="code" (ionChange)="applyFilters()"></ion-input>
+    <ion-input label="Código (ex.: S01E01)" [value]="code" [debounce]="350" (ionInput)="onCodeInput($event)"></ion-input>
   </ion-item>
 
   <div class="state" *ngIf="loading && episodes.length === 0">
     <ion-spinner name="crescent"></ion-spinner>
     <p>Carregando episódios...</p>
   </div>
-  <div class="state" *ngIf="!loading && episodes.length === 0 && !errorMessage">
+  <div class="state" *ngIf="noResults && !loading && !errorMessage">
     <ion-icon name="search-outline"></ion-icon>
-    <p>Nenhum episódio encontrado.</p>
+    <p>Nenhum episódio encontrado para os filtros informados.</p>
   </div>
   <div class="state error" *ngIf="errorMessage">
     <ion-icon name="cloud-offline-outline"></ion-icon>
     <p>{{ errorMessage }}</p>
+    <ion-button fill="outline" (click)="applyFilters()">Tentar novamente</ion-button>
   </div>
 
   <ion-list>

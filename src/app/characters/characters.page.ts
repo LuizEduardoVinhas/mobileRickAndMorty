@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { InfiniteScrollCustomEvent } from '@ionic/angular';
+import { EMPTY, Subject, Subscription, catchError, debounceTime, switchMap } from 'rxjs';
 import { Character } from '../core/models/rick-and-morty.models';
 import { RickAndMortyService } from '../core/services/rick-and-morty.service';
 
@@ -10,7 +11,7 @@ import { RickAndMortyService } from '../core/services/rick-and-morty.service';
   styleUrls: ['characters.page.scss'],
   standalone: false,
 })
-export class CharactersPage implements OnInit {
+export class CharactersPage implements OnInit, OnDestroy {
   characters: Character[] = [];
   name = '';
   status = '';
@@ -19,70 +20,105 @@ export class CharactersPage implements OnInit {
   page = 1;
   hasNextPage = true;
   loading = false;
+  loadingMore = false;
+  noResults = false;
   errorMessage = '';
+  private readonly filters$ = new Subject<void>();
+  private filterSubscription?: Subscription;
+  private loadMoreSubscription?: Subscription;
 
   constructor(private api: RickAndMortyService) {}
 
   ngOnInit(): void {
-    this.load(true);
+    this.filterSubscription = this.filters$.pipe(
+      debounceTime(350),
+      switchMap(() => {
+        const filters = {
+          name: this.name.trim(),
+          status: this.status,
+          species: this.species.trim(),
+          gender: this.gender,
+        };
+        this.loading = true;
+        this.errorMessage = '';
+        this.noResults = false;
+        return this.api.getCharacters(this.page, filters).pipe(
+          catchError((error: HttpErrorResponse) => {
+            this.loading = false;
+            if (error.status === 404) {
+              this.characters = [];
+              this.noResults = true;
+              this.hasNextPage = false;
+            } else {
+              this.errorMessage = 'Não foi possível consultar os personagens. Verifique sua conexão e tente novamente.';
+            }
+            return EMPTY;
+          })
+        );
+      })
+    ).subscribe(response => {
+      this.characters = response.results;
+      this.hasNextPage = response.info.next !== null;
+      this.noResults = response.results.length === 0;
+      this.loading = false;
+    });
+    this.applyFilters();
   }
 
-  load(reset = false): void {
-    if (reset) {
-      this.characters = [];
-      this.page = 1;
-      this.hasNextPage = true;
-    }
-    if (this.loading) return;
-    this.loading = true;
-    this.errorMessage = '';
-    this.api.getCharacters(this.page, {
-      name: this.name,
-      status: this.status,
-      species: this.species,
-      gender: this.gender,
-    }).subscribe({
-      next: response => {
-        this.characters = [...this.characters, ...response.results];
-        this.hasNextPage = response.info.next !== null;
-        this.loading = false;
-      },
-      error: (error: HttpErrorResponse) => {
-        this.loading = false;
-        if (error.status === 404) {
-          this.hasNextPage = false;
-        } else {
-          this.errorMessage = 'Não foi possível consultar os personagens. Verifique sua conexão e tente novamente.';
-        }
-      },
-    });
+  ngOnDestroy(): void {
+    this.filterSubscription?.unsubscribe();
+    this.loadMoreSubscription?.unsubscribe();
   }
 
   applyFilters(): void {
-    this.load(true);
+    this.loadMoreSubscription?.unsubscribe();
+    this.loadingMore = false;
+    this.characters = [];
+    this.page = 1;
+    this.hasNextPage = true;
+    this.errorMessage = '';
+    this.noResults = false;
+    this.loading = true;
+    this.filters$.next();
+  }
+
+  onNameInput(event: CustomEvent): void {
+    this.name = (event.detail?.value as string) ?? '';
+    this.applyFilters();
+  }
+
+  onSpeciesInput(event: CustomEvent): void {
+    this.species = (event.detail?.value as string) ?? '';
+    this.applyFilters();
   }
 
   loadMore(event: InfiniteScrollCustomEvent): void {
-    if (!this.hasNextPage) {
+    if (!this.hasNextPage || this.loading || this.loadingMore) {
       event.target.complete();
       return;
     }
-    this.page++;
-    this.api.getCharacters(this.page, {
-      name: this.name,
+    const requestedPage = this.page + 1;
+    this.loadingMore = true;
+    this.loadMoreSubscription = this.api.getCharacters(requestedPage, {
+      name: this.name.trim(),
       status: this.status,
-      species: this.species,
+      species: this.species.trim(),
       gender: this.gender,
-    }).subscribe({
-      next: response => {
-        this.characters = [...this.characters, ...response.results];
-        this.hasNextPage = response.info.next !== null;
-        event.target.complete();
-      },
-      error: (error: HttpErrorResponse) => {
+    }).pipe(
+      catchError((error: HttpErrorResponse) => {
+        this.loadingMore = false;
         if (error.status !== 404) {
           this.errorMessage = 'Não foi possível carregar mais personagens.';
         }
+        event.target.complete();
+        return EMPTY;
+      })
+    ).subscribe({
+      next: response => {
+        this.characters = [...this.characters, ...response.results];
+        this.page = requestedPage;
+        this.hasNextPage = response.info.next !== null;
+        this.loadingMore = false;
         event.target.complete();
       },
     });

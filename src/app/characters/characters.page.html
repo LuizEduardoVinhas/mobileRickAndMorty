@@ -5,7 +5,7 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-searchbar [(ngModel)]="name" placeholder="Buscar por nome" (ionChange)="applyFilters()"></ion-searchbar>
+  <ion-searchbar [value]="name" placeholder="Buscar por nome" [debounce]="350" (ionInput)="onNameInput($event)" (ionClear)="onNameInput($event)"></ion-searchbar>
   <div class="filters">
     <ion-item>
       <ion-select label="Status" [(ngModel)]="status" (ionChange)="applyFilters()" interface="popover">
@@ -16,7 +16,16 @@
       </ion-select>
     </ion-item>
     <ion-item>
-      <ion-input label="Espécie" [(ngModel)]="species" (ionChange)="applyFilters()"></ion-input>
+      <ion-input label="Espécie" [value]="species" [debounce]="350" (ionInput)="onSpeciesInput($event)"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-select label="Gênero" [(ngModel)]="gender" (ionChange)="applyFilters()" interface="popover">
+        <ion-select-option value="">Todos</ion-select-option>
+        <ion-select-option value="female">Feminino</ion-select-option>
+        <ion-select-option value="male">Masculino</ion-select-option>
+        <ion-select-option value="genderless">Sem gênero</ion-select-option>
+        <ion-select-option value="unknown">Desconhecido</ion-select-option>
+      </ion-select>
     </ion-item>
   </div>
 
@@ -24,13 +33,14 @@
     <ion-spinner name="crescent"></ion-spinner>
     <p>Carregando personagens...</p>
   </div>
-  <div class="state" *ngIf="!loading && characters.length === 0 && !errorMessage">
+  <div class="state" *ngIf="noResults && !loading && !errorMessage">
     <ion-icon name="search-outline"></ion-icon>
-    <p>Nenhum personagem encontrado.</p>
+    <p>Nenhum personagem encontrado para os filtros informados.</p>
   </div>
   <div class="state error" *ngIf="errorMessage">
     <ion-icon name="cloud-offline-outline"></ion-icon>
     <p>{{ errorMessage }}</p>
+    <ion-button fill="outline" (click)="applyFilters()">Tentar novamente</ion-button>
   </div>
 
   <ion-list>
