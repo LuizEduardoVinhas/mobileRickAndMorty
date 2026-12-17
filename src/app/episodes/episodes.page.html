@@ -1,0 +1,38 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Episódios</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-searchbar [(ngModel)]="name" placeholder="Buscar por nome" (ionChange)="applyFilters()"></ion-searchbar>
+  <ion-item>
+    <ion-input label="Código (ex.: S01E01)" [(ngModel)]="code" (ionChange)="applyFilters()"></ion-input>
+  </ion-item>
+
+  <div class="state" *ngIf="loading && episodes.length === 0">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Carregando episódios...</p>
+  </div>
+  <div class="state" *ngIf="!loading && episodes.length === 0 && !errorMessage">
+    <ion-icon name="search-outline"></ion-icon>
+    <p>Nenhum episódio encontrado.</p>
+  </div>
+  <div class="state error" *ngIf="errorMessage">
+    <ion-icon name="cloud-offline-outline"></ion-icon>
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <ion-list>
+    <ion-card *ngFor="let episode of episodes">
+      <ion-card-header>
+        <ion-card-subtitle>{{ episode.episode }} • {{ episode.air_date }}</ion-card-subtitle>
+        <ion-card-title>{{ episode.name }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>{{ episodeNumber(episode.episode) }}</ion-card-content>
+    </ion-card>
+  </ion-list>
+  <ion-infinite-scroll threshold="100px" (ionInfinite)="loadMore($event)" [disabled]="!hasNextPage">
+    <ion-infinite-scroll-content loadingText="Carregando mais episódios..."></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+</ion-content>
