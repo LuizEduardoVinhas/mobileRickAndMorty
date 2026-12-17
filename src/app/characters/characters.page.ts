@@ -18,6 +18,7 @@ export class CharactersPage implements OnInit, OnDestroy {
   species = '';
   gender = '';
   page = 1;
+  totalPages = 1;
   hasNextPage = true;
   loading = false;
   loadingMore = false;
@@ -33,6 +34,7 @@ export class CharactersPage implements OnInit, OnDestroy {
     this.filterSubscription = this.filters$.pipe(
       debounceTime(350),
       switchMap(() => {
+        const requestedPage = 1;
         const filters = {
           name: this.name.trim(),
           status: this.status,
@@ -42,13 +44,14 @@ export class CharactersPage implements OnInit, OnDestroy {
         this.loading = true;
         this.errorMessage = '';
         this.noResults = false;
-        return this.api.getCharacters(this.page, filters).pipe(
+        return this.api.getCharacters(requestedPage, filters).pipe(
           catchError((error: HttpErrorResponse) => {
             this.loading = false;
             if (error.status === 404) {
               this.characters = [];
               this.noResults = true;
               this.hasNextPage = false;
+              this.totalPages = 1;
             } else {
               this.errorMessage = 'Não foi possível consultar os personagens. Verifique sua conexão e tente novamente.';
             }
@@ -57,6 +60,8 @@ export class CharactersPage implements OnInit, OnDestroy {
         );
       })
     ).subscribe(response => {
+      this.page = 1;
+      this.totalPages = response.info.pages;
       this.characters = response.results;
       this.hasNextPage = response.info.next !== null;
       this.noResults = response.results.length === 0;
@@ -93,7 +98,7 @@ export class CharactersPage implements OnInit, OnDestroy {
   }
 
   loadMore(event: InfiniteScrollCustomEvent): void {
-    if (!this.hasNextPage || this.loading || this.loadingMore) {
+    if (!this.hasNextPage || this.page >= this.totalPages || this.loading || this.loadingMore) {
       event.target.complete();
       return;
     }
@@ -107,7 +112,9 @@ export class CharactersPage implements OnInit, OnDestroy {
     }).pipe(
       catchError((error: HttpErrorResponse) => {
         this.loadingMore = false;
-        if (error.status !== 404) {
+        if (error.status === 404) {
+          this.hasNextPage = false;
+        } else {
           this.errorMessage = 'Não foi possível carregar mais personagens.';
         }
         event.target.complete();
@@ -117,6 +124,7 @@ export class CharactersPage implements OnInit, OnDestroy {
       next: response => {
         this.characters = [...this.characters, ...response.results];
         this.page = requestedPage;
+        this.totalPages = response.info.pages;
         this.hasNextPage = response.info.next !== null;
         this.loadingMore = false;
         event.target.complete();

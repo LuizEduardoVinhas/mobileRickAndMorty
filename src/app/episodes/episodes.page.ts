@@ -16,6 +16,7 @@ export class EpisodesPage implements OnInit, OnDestroy {
   name = '';
   code = '';
   page = 1;
+  totalPages = 1;
   hasNextPage = true;
   loading = false;
   loadingMore = false;
@@ -31,16 +32,18 @@ export class EpisodesPage implements OnInit, OnDestroy {
     this.filterSubscription = this.filters$.pipe(
       debounceTime(350),
       switchMap(() => {
+        const requestedPage = 1;
         this.loading = true;
         this.errorMessage = '';
         this.noResults = false;
-        return this.api.getEpisodes(this.page, { name: this.name.trim(), episode: this.code.trim() }).pipe(
+        return this.api.getEpisodes(requestedPage, { name: this.name.trim(), episode: this.code.trim() }).pipe(
           catchError((error: HttpErrorResponse) => {
             this.loading = false;
             if (error.status === 404) {
               this.episodes = [];
               this.noResults = true;
               this.hasNextPage = false;
+              this.totalPages = 1;
             } else {
               this.errorMessage = 'Não foi possível consultar os episódios. Verifique sua conexão e tente novamente.';
             }
@@ -49,6 +52,8 @@ export class EpisodesPage implements OnInit, OnDestroy {
         );
       })
     ).subscribe(response => {
+      this.page = 1;
+      this.totalPages = response.info.pages;
       this.episodes = response.results;
       this.hasNextPage = response.info.next !== null;
       this.noResults = response.results.length === 0;
@@ -85,7 +90,7 @@ export class EpisodesPage implements OnInit, OnDestroy {
   }
 
   loadMore(event: InfiniteScrollCustomEvent): void {
-    if (!this.hasNextPage || this.loading || this.loadingMore) {
+    if (!this.hasNextPage || this.page >= this.totalPages || this.loading || this.loadingMore) {
       event.target.complete();
       return;
     }
@@ -94,7 +99,9 @@ export class EpisodesPage implements OnInit, OnDestroy {
     this.loadMoreSubscription = this.api.getEpisodes(requestedPage, { name: this.name.trim(), episode: this.code.trim() }).pipe(
       catchError((error: HttpErrorResponse) => {
         this.loadingMore = false;
-        if (error.status !== 404) {
+        if (error.status === 404) {
+          this.hasNextPage = false;
+        } else {
           this.errorMessage = 'Não foi possível carregar mais episódios.';
         }
         event.target.complete();
@@ -104,6 +111,7 @@ export class EpisodesPage implements OnInit, OnDestroy {
       next: response => {
         this.episodes = [...this.episodes, ...response.results];
         this.page = requestedPage;
+        this.totalPages = response.info.pages;
         this.hasNextPage = response.info.next !== null;
         this.loadingMore = false;
         event.target.complete();

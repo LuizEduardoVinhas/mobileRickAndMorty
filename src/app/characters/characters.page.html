@@ -5,7 +5,7 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-searchbar [value]="name" placeholder="Buscar por nome" [debounce]="350" (ionInput)="onNameInput($event)" (ionClear)="onNameInput($event)"></ion-searchbar>
+  <ion-searchbar [value]="name" placeholder="Buscar por nome" [debounce]="350" (ionInput)="onNameInput($event)"></ion-searchbar>
   <div class="filters">
     <ion-item>
       <ion-select label="Status" [(ngModel)]="status" (ionChange)="applyFilters()" interface="popover">
@@ -43,7 +43,7 @@
     <ion-button fill="outline" (click)="applyFilters()">Tentar novamente</ion-button>
   </div>
 
-  <ion-list>
+  <ion-list *ngIf="!loading && !errorMessage && characters.length > 0">
     <ion-card *ngFor="let character of characters">
       <ion-card-content>
         <img [src]="character.image" [alt]="character.name" />
@@ -58,7 +58,7 @@
       </ion-card-content>
     </ion-card>
   </ion-list>
-  <ion-infinite-scroll threshold="100px" (ionInfinite)="loadMore($event)" [disabled]="!hasNextPage">
+  <ion-infinite-scroll *ngIf="!loading && !errorMessage && characters.length > 0" threshold="100px" (ionInfinite)="loadMore($event)" [disabled]="!hasNextPage || page >= totalPages">
     <ion-infinite-scroll-content loadingText="Carregando mais personagens..."></ion-infinite-scroll-content>
   </ion-infinite-scroll>
 </ion-content>

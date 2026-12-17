@@ -5,7 +5,7 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-searchbar [value]="name" placeholder="Buscar por nome" [debounce]="350" (ionInput)="onNameInput($event)" (ionClear)="onNameInput($event)"></ion-searchbar>
+  <ion-searchbar [value]="name" placeholder="Buscar por nome" [debounce]="350" (ionInput)="onNameInput($event)"></ion-searchbar>
   <ion-item>
     <ion-input label="Código (ex.: S01E01)" [value]="code" [debounce]="350" (ionInput)="onCodeInput($event)"></ion-input>
   </ion-item>
@@ -24,7 +24,7 @@
     <ion-button fill="outline" (click)="applyFilters()">Tentar novamente</ion-button>
   </div>
 
-  <ion-list>
+  <ion-list *ngIf="!loading && !errorMessage && episodes.length > 0">
     <ion-card *ngFor="let episode of episodes">
       <ion-card-header>
         <ion-card-subtitle>{{ episode.episode }} • {{ episode.air_date }}</ion-card-subtitle>
@@ -33,7 +33,7 @@
       <ion-card-content>{{ episodeNumber(episode.episode) }}</ion-card-content>
     </ion-card>
   </ion-list>
-  <ion-infinite-scroll threshold="100px" (ionInfinite)="loadMore($event)" [disabled]="!hasNextPage">
+  <ion-infinite-scroll *ngIf="!loading && !errorMessage && episodes.length > 0" threshold="100px" (ionInfinite)="loadMore($event)" [disabled]="!hasNextPage || page >= totalPages">
     <ion-infinite-scroll-content loadingText="Carregando mais episódios..."></ion-infinite-scroll-content>
   </ion-infinite-scroll>
 </ion-content>
