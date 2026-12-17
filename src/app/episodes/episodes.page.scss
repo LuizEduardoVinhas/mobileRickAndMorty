@@ -1,0 +1,30 @@
+ion-card {
+  margin-inline: 0;
+}
+
+ion-card-header {
+  border-left: 4px solid var(--app-primary);
+}
+
+ion-card-title {
+  color: var(--app-primary);
+}
+
+ion-card-subtitle,
+ion-card-content {
+  color: #cbd5e1;
+}
+
+ion-item {
+  --background: #1f2937;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 12px;
+  margin: 8px 0 12px;
+}
+
+@media (min-width: 700px) {
+  ion-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

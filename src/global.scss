@@ -35,3 +35,77 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import "@ionic/angular/css/palettes/dark.system.css";
+
+:root {
+  --app-primary: #7bdc58;
+  --app-primary-dark: #4f9f38;
+  --app-background: #111827;
+  --app-surface: #1f2937;
+  --app-text: #f8fafc;
+  --ion-background-color: var(--app-background);
+  --ion-text-color: var(--app-text);
+  --ion-toolbar-background: #172033;
+  --ion-toolbar-color: var(--app-text);
+  --ion-tab-bar-background: #172033;
+  --ion-tab-bar-color: #94a3b8;
+  --ion-tab-bar-color-selected: var(--app-primary);
+}
+
+ion-toolbar {
+  --background: #172033;
+  --color: var(--app-text);
+  border-bottom: 2px solid var(--app-primary);
+}
+
+ion-content {
+  --background: var(--app-background);
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --padding-top: 12px;
+  --padding-bottom: 12px;
+}
+
+ion-card,
+ion-item,
+ion-searchbar {
+  --background: var(--app-surface);
+  color: var(--app-text);
+}
+
+ion-card {
+  border: 1px solid rgba(123, 220, 88, 0.24);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+ion-searchbar {
+  --border-radius: 12px;
+  --box-shadow: none;
+  --placeholder-color: #94a3b8;
+  padding-inline: 0;
+}
+
+ion-infinite-scroll-content {
+  color: var(--app-text);
+}
+
+.state {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  color: var(--app-text);
+  padding: 24px;
+}
+
+.state ion-icon {
+  font-size: 48px;
+  color: var(--app-primary);
+}
+
+.state.error ion-icon {
+  color: #fb7185;
+}
